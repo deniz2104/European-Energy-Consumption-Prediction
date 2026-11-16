@@ -7,18 +7,17 @@ from src.importer.constants.general import (
 )
 
 class APIClient(AuthBase):
-    def _init_(self, base_url : str , token : str | None = None):
+    def __init__(self, base_url : str , token : str | None = None):
         self._base_url = base_url
         self._token = token
         self._session = RetrySession()
 
-    def _call_(self, r):
+    def __call__(self, r):
         if self._token:
             r.headers["Authorization"] = f"Bearer {self._token}"
         
         return r
     
-    ## we should work on this query parameters here. use request open source code
     def request(self, endpoint_params: dict[str,Any] | None = None, path_params: dict[str, Any] | None = None, query_params: dict[str, Any] | None = None) -> Any:
         r = self._session.request(
             METHOD,
@@ -33,8 +32,8 @@ class APIClient(AuthBase):
     def close(self) -> None:
         self._session.close()
 
-    def _enter_(self):
+    def __enter__(self):
         return self
 
-    def _exit_(self, *exc) -> None:
+    def __exit__(self, *exc) -> None:
         self.close()
