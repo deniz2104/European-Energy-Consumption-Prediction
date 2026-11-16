@@ -1,9 +1,8 @@
 import time
-from typing import Any
-
-import pandas as pd
+from typing import Any, Iterator
 
 from src.importer.client.api_client import APIClient
+from src.importer.source import Page
 
 def _dig_json(data: Any, path: str) -> Any:
     for key in filter(None, path.split(".")):
@@ -11,15 +10,16 @@ def _dig_json(data: Any, path: str) -> Any:
     return data
 
 class SinglePage:
-    def _init_(self, records_path: str):
-        self.records_path = records_path
+    def __init__(self, records_path: str, pause: float = 0):
+        self.records_path, self.pause = records_path, pause
 
     def pages(self, api: APIClient, endpoint_params: dict | None,  path_params: dict | None, query_params: dict | None):
         raw = api.request(endpoint_params, path_params, query_params)
+        time.sleep(self.pause)
         yield _dig_json(raw, self.records_path)
 
 class OffsetPagination:
-    def _init_(self, limit: int, pause: float, records_path: str, more: str):
+    def __init__(self, limit: int, pause: float, records_path: str, more: str):
         self.limit, self.pause, self.records_path, self.more = limit, pause, records_path, more
 
     def pages(self, api: APIClient, endpoint_params: dict | None, path_params: dict | None, query_params: dict | None):
@@ -38,9 +38,9 @@ class OffsetPagination:
             time.sleep(self.pause)
 
 class ColumnarPage:
-    def _init_(self, inner):
+    def __init__(self, inner):
         self.inner = inner
 
-    def pages(self, api, endpoint_params, path_params, query_params):
+    def pages(self, api : APIClient, endpoint_params: dict | None, path_params: dict | None, query_params: dict | None) -> Iterator[Page]:
         for page in self.inner.pages(api, endpoint_params, path_params, query_params):
-            yield pd.DataFrame(page).to_dict("records")
+            yield [dict(zip(page, row)) for row in zip(*page.values(), strict=True)]
