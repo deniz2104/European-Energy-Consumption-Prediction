@@ -25,12 +25,20 @@ class EntsoeExporter:
         client = EntsoeRawClient(api_key=self.api_key, timeout=TIMEOUT, session=RetrySession())
         frames = []
         for code in self._codes():
-            for start, end in yearly_windows():
+            country = []
+            for start, end in reversed(yearly_windows()):
                 with SkipStatus() as skip:
                     xml = client.query_load(code, start=start, end=end)
-                    frames.append(self._hourly(xml, code))
+                    country.append(self._hourly(xml, code))
+                
+                if skip and not country:
+                    log.warning("skipped %s: no data in the latest year", code)
+                    break
+                
                 if skip:
                     log.warning("skipped %s from %s", code, start.date())
+            
+            frames.extend(reversed(country))
 
         df = pd.concat(frames).rename_axis("time").reset_index()
         df = df.drop_duplicates(["code", "time"])

@@ -26,5 +26,6 @@ def years() -> list[int]:
 def yearly_windows() -> list[tuple[pd.Timestamp, pd.Timestamp]]:
     start = pd.Timestamp(start_date(), tz=TIMEZONE)
     end = pd.Timestamp(end_date(), tz=TIMEZONE) + pd.Timedelta(days=1)
-    bounds = [*pd.date_range(start, end, freq=pd.DateOffset(years=1)), end]
-    return list(zip(bounds, bounds[1:]))
+    # ENTSO-E rejects windows over 1 year, so the leftover day gets its own (oldest) window
+    bounds = [start, *pd.date_range(end=end, periods=HISTORY_YEARS + 1, freq=pd.DateOffset(years=1))]
+    return [(a, b) for a, b in zip(bounds, bounds[1:]) if a < b]
