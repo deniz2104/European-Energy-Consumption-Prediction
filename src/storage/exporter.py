@@ -13,13 +13,13 @@ log = logging.getLogger(__name__)
 class Exporter:
     group: SourceGroup
 
-    def export(self) -> None:
+    def export(self, needs_flatten: bool = False) -> None:
         for source, file in self.group.sources():
-            self.write(self._pages_to_frame(source.fetch()), source.columns, file)
+            self.write(self._pages_to_frame(source.fetch()), source.columns, file, needs_flatten)
 
     @staticmethod
-    def write(df: pd.DataFrame, columns: list[Column], file: str) -> None:
-        df = Exporter._select_columns(df, columns)
+    def write(df: pd.DataFrame, columns: list[Column], file: str, needs_flatten: bool = False) -> None:
+        df = Exporter._select_columns(df, columns, needs_flatten)
         df = Exporter._drop_incomplete_rows(df, columns)
         df = Exporter._detect_dates(df.convert_dtypes())
 
@@ -42,10 +42,23 @@ class Exporter:
         return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
     @staticmethod
-    def _select_columns(df: pd.DataFrame, columns: list[Column]) -> pd.DataFrame:
+    def _select_columns(df: pd.DataFrame, columns: list[Column], needs_flatten: bool = False) -> pd.DataFrame:
         fields = [column.field for column in columns]
         names = [column.name for column in columns]
+        df = Exporter.flatten_list(fields, df) if needs_flatten else df
         return df.reindex(columns=fields).set_axis(names, axis=1)
+
+    @staticmethod
+    def flatten_list(fields:list[str], df: pd.DataFrame) -> pd.DataFrame:
+        for field in fields:
+            # json_normalize keeps lists whole: "capitals.0.name" is read from the first item of "capitals"
+            head, sep, rest = field.partition(".0.")
+            if sep and head in df:
+                values = df[head]
+                for key in [0, *rest.split(".")]:
+                    values = values.astype(object).str.get(key)
+                df[field] = values
+        return df
 
     @staticmethod
     def _drop_incomplete_rows(df: pd.DataFrame, columns: list[Column]) -> pd.DataFrame:

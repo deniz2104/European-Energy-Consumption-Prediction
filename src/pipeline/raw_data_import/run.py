@@ -6,17 +6,11 @@ from src.pipeline.raw_data_import.rest_countries import rest_countries_source
 from src.utils.logger import setup_logging
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
 
-SOURCES = {
-    "rest_countries": lambda: rest_countries_source(REST_COUNTRIES_API_KEY),
-    "nager": nager_source,
-    "open_meteo": open_meteo_source
-}
-
 def main() -> None:
     setup_logging()
-    for _, source in SOURCES.items():
-        Exporter(source()).export()
-
+    Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export(needs_flatten=True)
+    Exporter(nager_source()).export()
+    Exporter(open_meteo_source()).export()
     EntsoeExporter(ENTSOE_API_KEY).export()
 
 if __name__ == "__main__":

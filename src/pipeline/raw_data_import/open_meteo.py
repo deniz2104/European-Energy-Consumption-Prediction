@@ -18,7 +18,7 @@ def open_meteo_source() -> SourceGroup:
             query=Query(
                 fixed=OPEN_METEO_FIXED_PARAMS,
                 keys=["code", "latitude", "longitude"],
-                values=Reader(REST_COUNTRIES_FILE).lists("Code", "Latitude", "Longitude"),
+                values=Reader(REST_COUNTRIES_FILE).lists("Code", "CapitalLatitude", "CapitalLongitude"),
             ),
         ),
         endpoints=OPEN_METEO_ENDPOINTS,
