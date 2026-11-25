@@ -6,7 +6,7 @@ from src.importer.constants.general import DATA_DIR, TIMEZONE
 OPEN_METEO_URL : Final[str] = "https://archive-api.open-meteo.com/v1/archive"
 OPEN_METEO_PAUSE : Final[int] = 10
 
-OPEN_METEO_FILE : Final[str] = str(DATA_DIR / "open_meteo.csv")
+OPEN_METEO_FILE : Final[str] = str(DATA_DIR / "open_meteo.parquet")
 
 OPEN_METEO_FIELDS : Final[list[Column]] = [
     Column("code", "Code"),

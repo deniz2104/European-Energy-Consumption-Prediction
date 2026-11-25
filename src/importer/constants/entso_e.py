@@ -8,5 +8,5 @@ ENTSOE_LOAD : Final[Endpoint] = Endpoint(
         Column("time", "Datetime"),
         Column("Actual Load", "Load"),
     ],
-    file=str(DATA_DIR / "entsoe_load.csv"),
+    file=str(DATA_DIR / "entsoe_load.parquet"),
 )

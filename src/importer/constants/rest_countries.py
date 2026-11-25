@@ -5,7 +5,7 @@ from src.importer.source import Column, Endpoint
 REST_COUNTRIES_URL : Final[str] = "https://api.restcountries.com/countries/v5/region/Europe"
 REST_COUNTRIES_LIMIT : Final[int] = 100
 REST_COUNTRIES_PAUSE : Final[int] = 1
-REST_COUNTRIES_FILE : Final[str] = str(DATA_DIR / "countries.csv")
+REST_COUNTRIES_FILE : Final[str] = str(DATA_DIR / "countries.parquet")
 
 REST_COUNTRIES_FIELDS: Final[list[Column]] = [
     Column("names.common", "Name"),

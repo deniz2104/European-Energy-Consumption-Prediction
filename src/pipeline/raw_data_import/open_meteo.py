@@ -6,7 +6,7 @@ from src.importer.constants.open_meteo import (
 )
 from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
 from src.importer.pagination import ColumnarPage, SinglePage
-from src.csv_io.reader import CsvReader
+from src.storage.reader import Reader
 from src.importer.source import Query, Source, SourceGroup
 
 def open_meteo_source() -> SourceGroup:
@@ -18,7 +18,7 @@ def open_meteo_source() -> SourceGroup:
             query=Query(
                 fixed=OPEN_METEO_FIXED_PARAMS,
                 keys=["code", "latitude", "longitude"],
-                values=CsvReader(REST_COUNTRIES_FILE).lists("Code", "Latitude", "Longitude"),
+                values=Reader(REST_COUNTRIES_FILE).lists("Code", "Latitude", "Longitude"),
             ),
         ),
         endpoints=OPEN_METEO_ENDPOINTS,

@@ -6,8 +6,8 @@ from entsoe.entsoe import EntsoeRawClient
 from entsoe.mappings import Area
 from entsoe.parsers import parse_loads
 
-from src.csv_io.exporter import CsvExporter
-from src.csv_io.reader import CsvReader
+from src.storage.exporter import Exporter
+from src.storage.reader import Reader
 from src.importer.client.retry_session import RetrySession
 from src.importer.client.skip_status import SkipStatus
 from src.importer.constants.dates import yearly_windows
@@ -34,11 +34,11 @@ class EntsoeExporter:
 
         df = pd.concat(frames).rename_axis("time").reset_index()
         df = df.drop_duplicates(["code", "time"])
-        CsvExporter.write(df, ENTSOE_LOAD.columns, ENTSOE_LOAD.file)
+        Exporter.write(df, ENTSOE_LOAD.columns, ENTSOE_LOAD.file)
 
     @staticmethod
     def _codes() -> list[str]:
-        codes, = CsvReader(REST_COUNTRIES_FILE).lists("Code")
+        codes, = Reader(REST_COUNTRIES_FILE).lists("Code")
         return [code for code in codes if code in Area.__members__]
 
     @staticmethod

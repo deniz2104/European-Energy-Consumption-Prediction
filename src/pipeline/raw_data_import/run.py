@@ -1,4 +1,4 @@
-from src.csv_io.exporter import CsvExporter
+from src.storage.exporter import Exporter
 from src.pipeline.raw_data_import.entso_e import EntsoeExporter
 from src.pipeline.raw_data_import.nager import nager_source
 from src.pipeline.raw_data_import.open_meteo import open_meteo_source
@@ -15,7 +15,7 @@ SOURCES = {
 def main() -> None:
     setup_logging()
     for _, source in SOURCES.items():
-        CsvExporter(source()).export()
+        Exporter(source()).export()
 
     EntsoeExporter(ENTSOE_API_KEY).export()
 

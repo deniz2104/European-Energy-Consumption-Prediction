@@ -9,10 +9,8 @@ from src.importer.source import Column, Page, SourceGroup
 
 log = logging.getLogger(__name__)
 
-ENCODING = "utf-8"
-
 @dataclass(frozen=True)
-class CsvExporter:
+class Exporter:
     group: SourceGroup
 
     def export(self) -> None:
@@ -21,11 +19,22 @@ class CsvExporter:
 
     @staticmethod
     def write(df: pd.DataFrame, columns: list[Column], file: str) -> None:
-        df = CsvExporter._select_columns(df, columns)
-        df = CsvExporter._drop_incomplete_rows(df, columns)
+        df = Exporter._select_columns(df, columns)
+        df = Exporter._drop_incomplete_rows(df, columns)
+        df = Exporter._detect_dates(df.convert_dtypes())
 
         Path(file).parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(file, index=False, encoding=ENCODING)
+        df.to_parquet(file, index=False)
+
+    @staticmethod
+    def _detect_dates(df: pd.DataFrame) -> pd.DataFrame:
+        for column in df.select_dtypes("string"):
+            try:
+                # only timestamps go to UTC; plain dates (holidays) stay calendar dates
+                df[column] = pd.to_datetime(df[column], format="ISO8601", utc=df[column].str.contains(":").any())
+            except (ValueError, TypeError):
+                pass  # not a date column
+        return df
 
     @staticmethod
     def _pages_to_frame(pages: Iterable[Page]) -> pd.DataFrame:
