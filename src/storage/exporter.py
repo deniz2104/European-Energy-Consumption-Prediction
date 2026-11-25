@@ -13,15 +13,17 @@ log = logging.getLogger(__name__)
 class Exporter:
     group: SourceGroup
 
-    def export(self, needs_flatten: bool = False) -> None:
+    def export(self, needs_flatten: bool = False, append: bool = False) -> None:
         for source, file in self.group.sources():
-            self.write(self._pages_to_frame(source.fetch()), source.columns, file, needs_flatten)
+            self.write(self._pages_to_frame(source.fetch()), source.columns, file, needs_flatten, append)
 
     @staticmethod
-    def write(df: pd.DataFrame, columns: list[Column], file: str, needs_flatten: bool = False) -> None:
+    def write(df: pd.DataFrame, columns: list[Column], file: str, needs_flatten: bool = False, append: bool = False) -> None:
         df = Exporter._select_columns(df, columns, needs_flatten)
         df = Exporter._drop_incomplete_rows(df, columns)
         df = Exporter._detect_dates(df.convert_dtypes())
+
+        df = pd.concat([pd.read_parquet(file), df], ignore_index=True) if append else df
 
         Path(file).parent.mkdir(parents=True, exist_ok=True)
         df.to_parquet(file, index=False)

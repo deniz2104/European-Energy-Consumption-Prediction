@@ -1,25 +1,24 @@
 from src.importer.constants.open_meteo import (
-    OPEN_METEO_ENDPOINTS,
+    OPEN_METEO_FIELDS,
     OPEN_METEO_FIXED_PARAMS,
     OPEN_METEO_PAUSE,
-    OPEN_METEO_URL,
 )
 from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
 from src.importer.pagination import ColumnarPage, SinglePage
 from src.storage.reader import Reader
-from src.importer.source import Query, Source, SourceGroup
+from src.importer.source import Endpoint, Query, Source, SourceGroup
 
-def open_meteo_source() -> SourceGroup:
+def open_meteo_source(url: str, start: str, end: str, file: str) -> SourceGroup:
     return SourceGroup(
         base=Source(
             api_token=None,
-            url=OPEN_METEO_URL,
+            url=url,
             paginator=ColumnarPage(SinglePage(records_path="hourly", pause=OPEN_METEO_PAUSE)),
             query=Query(
-                fixed=OPEN_METEO_FIXED_PARAMS,
+                fixed=OPEN_METEO_FIXED_PARAMS | {"start_date": start, "end_date": end},
                 keys=["code", "latitude", "longitude"],
                 values=Reader(REST_COUNTRIES_FILE).lists("Code", "CapitalLatitude", "CapitalLongitude"),
             ),
         ),
-        endpoints=OPEN_METEO_ENDPOINTS,
+        endpoints=[Endpoint(OPEN_METEO_FIELDS, file)],
     )
