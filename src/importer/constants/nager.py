@@ -8,6 +8,7 @@ NAGER_LONG_WEEKEND_ENDPOINT : Final[str] = "LongWeekend"
 
 NAGER_HOLIDAYS_FILE : Final[str] = str(DATA_DIR / "nager_holidays.parquet")
 NAGER_LONG_WEEKENDS_FILE : Final[str] = str(DATA_DIR / "nager_long_weekends.parquet")
+NAGER_CALENDAR_FILE : Final[str] = str(DATA_DIR / "nager_calendar.parquet")
 
 NAGER_HOLIDAY_FIELDS : Final[list[Column]] = [
     Column("code", "Code"),
