@@ -1,8 +1,11 @@
 import time
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator, Protocol
 
 from src.importer.client.api_client import APIClient
-from src.importer.source import Page
+from src.importer.models import Page
+
+class Paginator(Protocol):
+    def pages(self, api: APIClient, endpoint_params: dict | None, path_params: dict | None, query_params: dict | None) -> Iterable[Page]: ...
 
 def _dig_json(data: Any, path: str) -> Any:
     for key in filter(None, path.split(".")):

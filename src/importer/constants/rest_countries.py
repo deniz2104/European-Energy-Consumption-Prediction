@@ -1,6 +1,6 @@
 from typing import Final
 from src.importer.constants.general import DATA_DIR
-from src.importer.source import Column, Endpoint
+from src.importer.models import Column, Endpoint
 
 REST_COUNTRIES_URL : Final[str] = "https://api.restcountries.com/countries/v5/region/Europe"
 REST_COUNTRIES_LIMIT : Final[int] = 100

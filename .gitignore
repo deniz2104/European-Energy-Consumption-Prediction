@@ -13,3 +13,4 @@ wheels/
 # Generated data
 data/
 sandbox/
+.DS_Store

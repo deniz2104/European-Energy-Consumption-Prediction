@@ -1,5 +1,5 @@
 from typing import Final
-from src.importer.source import Column
+from src.importer.models import Column
 from src.importer.constants.general import DATA_DIR, TIMEZONE
 
 OPEN_METEO_ARCHIVE_URL : Final[str] = "https://archive-api.open-meteo.com/v1/archive"

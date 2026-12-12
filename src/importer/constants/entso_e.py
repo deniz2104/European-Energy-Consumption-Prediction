@@ -1,6 +1,6 @@
 from typing import Final
 from src.importer.constants.general import DATA_DIR
-from src.importer.source import Column, Endpoint
+from src.importer.models import Column, Endpoint
 
 ENTSOE_LOAD : Final[Endpoint] = Endpoint(
     columns=[

@@ -5,7 +5,8 @@ from typing import Iterable
 
 import pandas as pd
 
-from src.importer.source import Column, Page, SourceGroup
+from src.importer.models import Column, Page
+from src.importer.source import SourceGroup
 
 log = logging.getLogger(__name__)
 

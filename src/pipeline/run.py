@@ -7,12 +7,12 @@ from src.importer.constants.open_meteo import (
     OPEN_METEO_FILE,
     OPEN_METEO_FORECAST_URL,
 )
-from src.pipeline.raw_data_import.dataset import EnergyDataset
-from src.pipeline.raw_data_import.entso_e import EntsoeExporter
-from src.pipeline.raw_data_import.nager import nager_source
-from src.pipeline.raw_data_import.open_meteo import open_meteo_source
-from src.pipeline.raw_data_import.raw_data_explained.nager import NagerCalendar
-from src.pipeline.raw_data_import.rest_countries import rest_countries_source
+from src.pipeline.transform.dataset import EnergyDataset
+from src.pipeline.extract.entso_e import EntsoeExporter
+from src.pipeline.extract.nager import nager_source
+from src.pipeline.extract.open_meteo import open_meteo_source
+from src.pipeline.transform.calendar import NagerCalendar
+from src.pipeline.extract.rest_countries import rest_countries_source
 from src.utils.logger import setup_logging
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
 

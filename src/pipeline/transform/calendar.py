@@ -1,18 +1,18 @@
 from collections import defaultdict
-from typing import Final
 
 import pandas as pd
 
 from src.importer.constants.dates import end_date, start_date
 from src.importer.constants.nager import NAGER_CALENDAR_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
-
-PUBLIC : Final[str] = "Public"
-REGIONAL : Final[str] = "Regional"
-LONG_WEEKEND : Final[str] = "LongWeekend"
-BRIDGE_DAY : Final[str] = "BridgeDay"
-WEEKEND : Final[str] = "Weekend"
-WORKDAY : Final[str] = "Workday"
-SATURDAY : Final[int] = 5
+from src.pipeline.transform.constants import (
+    PUBLIC,
+    REGIONAL,
+    LONG_WEEKEND,
+    BRIDGE_DAY,
+    WEEKEND,
+    WORKDAY,
+    SATURDAY,
+)
 
 class NagerCalendar:
     def __init__(self):
@@ -24,7 +24,6 @@ class NagerCalendar:
 
         for holiday in self.holidays.to_dict("records"):
             for label in holiday["Types"]:
-                # a public holiday that only applies to some regions of the country
                 if label == PUBLIC and not holiday["Global"]:
                     label = REGIONAL
                 labels_by_day[holiday["Code"], holiday["Date"]].add(label)

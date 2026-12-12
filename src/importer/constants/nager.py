@@ -1,6 +1,6 @@
 from typing import Final
 from src.importer.constants.general import DATA_DIR
-from src.importer.source import Column, Endpoint
+from src.importer.models import Column, Endpoint
 
 NAGER_URL : Final[str] = "https://date.nager.at/api/v3/{endpoint}/{year}/{code}"
 NAGER_PUBLIC_HOLIDAY_ENDPOINT : Final[str] = "PublicHolidays"

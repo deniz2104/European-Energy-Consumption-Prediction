@@ -6,7 +6,8 @@ from src.importer.constants.open_meteo import (
 from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
 from src.importer.pagination import ColumnarPage, SinglePage
 from src.storage.reader import Reader
-from src.importer.source import Endpoint, Query, Source, SourceGroup
+from src.importer.models import Endpoint, Query
+from src.importer.source import Source, SourceGroup
 
 def open_meteo_source(url: str, start: str, end: str, file: str) -> SourceGroup:
     return SourceGroup(
