@@ -17,8 +17,11 @@ from src.utils.logger import setup_logging
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
 
 def export_open_meteo() -> None:
-    Exporter(open_meteo_source(OPEN_METEO_ARCHIVE_URL, start_date(), archive_end_date(), OPEN_METEO_FILE)).export()
-    Exporter(open_meteo_source(OPEN_METEO_FORECAST_URL, recent_start_date(), end_date(), OPEN_METEO_FILE)).export(append=True)
+    # both write the same file: the archive first, then the recent days it does not have yet
+    Exporter(
+        open_meteo_source(OPEN_METEO_ARCHIVE_URL, start_date(), archive_end_date(), OPEN_METEO_FILE),
+        open_meteo_source(OPEN_METEO_FORECAST_URL, recent_start_date(), end_date(), OPEN_METEO_FILE),
+    ).export()
 
 def export_nager() -> None:
     Exporter(nager_source()).export()
@@ -26,7 +29,7 @@ def export_nager() -> None:
     NagerCalendar().export()
 
 def import_raw() -> None:
-    Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export(needs_flatten=True)
+    Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
 
     tasks = [
         export_nager,

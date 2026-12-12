@@ -1,7 +1,8 @@
 import logging
-from dataclasses import dataclass
+from collections import defaultdict
+from itertools import chain
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 import pandas as pd
 
@@ -10,65 +11,71 @@ from src.importer.source import SourceGroup
 
 log = logging.getLogger(__name__)
 
-@dataclass(frozen=True)
+ToFormat = Callable[..., None]
+PARQUET: ToFormat = pd.DataFrame.to_parquet
+CSV: ToFormat = pd.DataFrame.to_csv
+
+
 class Exporter:
-    group: SourceGroup
+    def __init__(self, *groups: SourceGroup):
+        self.groups = groups
 
-    def export(self, needs_flatten: bool = False, append: bool = False) -> None:
-        for source, file in self.group.sources():
-            self.write(self._pages_to_frame(source.fetch()), source.columns, file, needs_flatten, append)
+    def export(self, to_format: ToFormat = PARQUET) -> None:
+        sources_per_file = defaultdict(list)
+        for group in self.groups:
+            for source, file in group.sources():
+                sources_per_file[file].append(source)
 
-    @staticmethod
-    def write(df: pd.DataFrame, columns: list[Column], file: str, needs_flatten: bool = False, append: bool = False) -> None:
-        df = Exporter._select_columns(df, columns, needs_flatten)
-        df = Exporter._drop_incomplete_rows(df, columns)
-        df = Exporter._detect_dates(df.convert_dtypes())
-
-        df = pd.concat([pd.read_parquet(file), df], ignore_index=True) if append else df
-
-        Path(file).parent.mkdir(parents=True, exist_ok=True)
-        df.to_parquet(file, index=False)
+        for file, sources in sources_per_file.items():
+            pages = chain.from_iterable(source.fetch() for source in sources)
+            self.write(to_frame(pages), sources[0].columns, file, to_format)
 
     @staticmethod
-    def _detect_dates(df: pd.DataFrame) -> pd.DataFrame:
-        for column in df.select_dtypes("string"):
-            try:
-                # only timestamps go to UTC; plain dates (holidays) stay calendar dates
-                df[column] = pd.to_datetime(df[column], format="ISO8601", utc=df[column].str.contains(":").any())
-            except (ValueError, TypeError):
-                pass  # not a date column
-        return df
+    def write(df: pd.DataFrame, columns: list[Column], file: str, to_format: ToFormat = PARQUET) -> None:
+        path = Path(file).with_suffix("." + to_format.__name__.removeprefix("to_"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        to_format(clean(df, columns), path, index=False)
 
-    @staticmethod
-    def _pages_to_frame(pages: Iterable[Page]) -> pd.DataFrame:
-        frames = [pd.json_normalize(page) for page in pages if page]
-        return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
-    @staticmethod
-    def _select_columns(df: pd.DataFrame, columns: list[Column], needs_flatten: bool = False) -> pd.DataFrame:
-        fields = [column.field for column in columns]
-        names = [column.name for column in columns]
-        df = Exporter.flatten_list(fields, df) if needs_flatten else df
-        return df.reindex(columns=fields).set_axis(names, axis=1)
+def clean(df: pd.DataFrame, columns: list[Column]) -> pd.DataFrame:
+    fields = [column.field for column in columns]
+    names = [column.name for column in columns]
+    required = [column.name for column in columns if column.required]
 
-    @staticmethod
-    def flatten_list(fields:list[str], df: pd.DataFrame) -> pd.DataFrame:
-        for field in fields:
-            # json_normalize keeps lists whole: "capitals.0.name" is read from the first item of "capitals"
-            head, sep, rest = field.partition(".0.")
-            if sep and head in df:
-                values = df[head]
-                for key in [0, *rest.split(".")]:
-                    values = values.astype(object).str.get(key)
-                df[field] = values
-        return df
+    df = flatten(df, fields).reindex(columns=fields).set_axis(names, axis=1)
+    df = drop_incomplete(df, required)
+    return parse_dates(df.convert_dtypes())
 
-    @staticmethod
-    def _drop_incomplete_rows(df: pd.DataFrame, columns: list[Column]) -> pd.DataFrame:
-        required = df[[column.name for column in columns if column.required]]
-        incomplete = (required.isna() | required.isin([""])).any(axis=1)
-        
-        if incomplete.any():
-            log.warning("dropped %d/%d rows with a null/empty value", incomplete.sum(), len(df))
-        
-        return df[~incomplete].reset_index(drop=True)
+
+def to_frame(pages: Iterable[Page]) -> pd.DataFrame:
+    frames = [pd.json_normalize(page) for page in pages if page]
+    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+
+
+def flatten(df: pd.DataFrame, fields: list[str]) -> pd.DataFrame:
+    # json_normalize keeps lists whole: "capitals.0.name" comes from the first item of "capitals"
+    for field in fields:
+        head, sep, rest = field.partition(".0.")
+        if sep and head in df:
+            values = df[head].astype(object).str[0]
+            for key in rest.split("."):
+                values = values.astype(object).str.get(key)
+            df[field] = values
+    return df
+
+
+def drop_incomplete(df: pd.DataFrame, required: list[str]) -> pd.DataFrame:
+    complete = df[required].replace("", None).notna().all(axis=1)
+    if not complete.all():
+        log.warning("dropped %d/%d rows with a null/empty value", (~complete).sum(), len(df))
+    return df[complete].reset_index(drop=True)
+
+
+def parse_dates(df: pd.DataFrame) -> pd.DataFrame:
+    for name in df.select_dtypes("string"):
+        has_time = df[name].str.contains(":").any()  # timestamps go to UTC, plain dates do not
+        try:
+            df[name] = pd.to_datetime(df[name], format="ISO8601", utc=has_time)
+        except (ValueError, TypeError):
+            pass  # not a date column
+    return df
