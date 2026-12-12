@@ -8,6 +8,7 @@ from src.importer.constants.nager import NAGER_CALENDAR_FILE
 from src.importer.constants.open_meteo import OPEN_METEO_FILE
 
 from src.pipeline.transform.constants import CODE, DATETIME, LOCAL_DATETIME, DATE
+from src.pipeline.transform.quality_criteria import QualityCriteria
 
 class EnergyDataset:
     def __init__(self):
@@ -21,11 +22,13 @@ class EnergyDataset:
         return df.groupby(CODE)[DATETIME].transform(lambda s: s.dt.tz_convert(Area[s.name].tz).dt.tz_localize(None))
 
     def build(self) -> pd.DataFrame:
-        df = self.load.merge(self.weather, on=[CODE, DATETIME])
+        # weather has every hour, so hours without load stay as rows and can be flagged
+        weather = self.weather[self.weather[CODE].isin(self.load[CODE])]
+        df = weather.merge(self.load, on=[CODE, DATETIME], how="left")
         df[LOCAL_DATETIME] = self.local_time(df)
         df[DATE] = df[LOCAL_DATETIME].dt.normalize()
         df = df.merge(self.countries_data, on=CODE)
-        return df.merge(self.calendar, on=[CODE, DATE])
+        return QualityCriteria.flag(df.merge(self.calendar, on=[CODE, DATE]))
 
     def export(self) -> None:
         self.build().to_parquet(DATASET_FILE, index=False)

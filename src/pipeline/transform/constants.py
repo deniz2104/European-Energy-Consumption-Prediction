@@ -4,6 +4,8 @@ CODE : Final[str] = "Code"
 DATETIME : Final[str] = "Datetime"
 LOCAL_DATETIME : Final[str] = "LocalDatetime"
 DATE : Final[str] = "Date"
+LOAD : Final[str] = "Load"
+IS_INVALID_LOAD : Final[str] = "IsInvalidLoad"
 
 PUBLIC : Final[str] = "Public"
 REGIONAL : Final[str] = "Regional"
