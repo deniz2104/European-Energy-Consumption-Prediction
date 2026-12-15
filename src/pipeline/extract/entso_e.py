@@ -1,4 +1,5 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import pandas as pd
@@ -9,7 +10,7 @@ from src.storage.exporter import Exporter
 from src.importer.client.retry_session import RetrySession
 from src.importer.client.skip_status import SkipStatus
 from src.importer.constants.dates import yearly_windows
-from src.importer.constants.entso_e import ENTSOE_LOAD
+from src.importer.constants.entso_e import ENTSOE_LOAD, ENTSOE_WORKERS
 from src.importer.constants.general import TIMEOUT, TIMEZONE
 from src.pipeline.extract.utils import common_countries
 
@@ -20,27 +21,30 @@ class EntsoeExporter:
     api_key: str
 
     def export(self) -> None:
-        client = EntsoeRawClient(api_key=self.api_key, timeout=TIMEOUT, session=RetrySession())
-        frames = []
-        for code in common_countries()["Code"]:
-            country = []
-            for start, end in reversed(yearly_windows()):
-                with SkipStatus() as skip:
-                    xml = client.query_load(code, start=start, end=end)
-                    country.append(self._hourly(xml, code))
-                
-                if skip and not country:
-                    log.warning("skipped %s: no data in the latest year", code)
-                    break
-                
-                if skip:
-                    log.warning("skipped %s from %s", code, start.date())
-            
-            frames.extend(reversed(country))
+        with ThreadPoolExecutor(max_workers=ENTSOE_WORKERS) as pool:
+            countries = pool.map(self._country, common_countries()["Code"])
+        frames = [frame for country in countries for frame in country]
 
         df = pd.concat(frames).rename_axis("time").reset_index()
         df = df.drop_duplicates(["code", "time"])
         Exporter.write(df, ENTSOE_LOAD.columns, ENTSOE_LOAD.file)
+
+    def _country(self, code: str) -> list[pd.DataFrame]:
+        client = EntsoeRawClient(api_key=self.api_key, timeout=TIMEOUT, session=RetrySession())
+        country = []
+        for start, end in reversed(yearly_windows()):
+            with SkipStatus() as skip:
+                xml = client.query_load(code, start=start, end=end)
+                country.append(self._hourly(xml, code))
+
+            if skip and not country:
+                log.warning("skipped %s: no data in the latest year", code)
+                break
+
+            if skip:
+                log.warning("skipped %s from %s", code, start.date())
+
+        return country[::-1]
 
     @staticmethod
     def _hourly(xml: str, code: str) -> pd.DataFrame:
