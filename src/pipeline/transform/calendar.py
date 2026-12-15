@@ -4,7 +4,7 @@ import pandas as pd
 
 from src.importer.constants.dates import end_date, start_date
 from src.importer.constants.nager import NAGER_CALENDAR_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
-from src.pipeline.transform.constants import (
+from src.pipeline.transform.constants.calendar import (
     PUBLIC,
     REGIONAL,
     LONG_WEEKEND,

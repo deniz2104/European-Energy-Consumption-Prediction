@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.pipeline.transform.constants import IS_INVALID_LOAD, LOAD
+from src.pipeline.transform.constants.quality_criteria import IS_INVALID_LOAD, LOAD
 
 class QualityCriteria:
     @staticmethod
