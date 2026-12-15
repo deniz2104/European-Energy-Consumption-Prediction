@@ -3,17 +3,15 @@ from dataclasses import dataclass
 
 import pandas as pd
 from entsoe.entsoe import EntsoeRawClient
-from entsoe.mappings import Area
 from entsoe.parsers import parse_loads
 
 from src.storage.exporter import Exporter
-from src.storage.reader import Reader
 from src.importer.client.retry_session import RetrySession
 from src.importer.client.skip_status import SkipStatus
 from src.importer.constants.dates import yearly_windows
 from src.importer.constants.entso_e import ENTSOE_LOAD
 from src.importer.constants.general import TIMEOUT, TIMEZONE
-from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
+from src.pipeline.extract.utils import common_countries
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +22,7 @@ class EntsoeExporter:
     def export(self) -> None:
         client = EntsoeRawClient(api_key=self.api_key, timeout=TIMEOUT, session=RetrySession())
         frames = []
-        for code in self._codes():
+        for code in common_countries()["Code"]:
             country = []
             for start, end in reversed(yearly_windows()):
                 with SkipStatus() as skip:
@@ -43,11 +41,6 @@ class EntsoeExporter:
         df = pd.concat(frames).rename_axis("time").reset_index()
         df = df.drop_duplicates(["code", "time"])
         Exporter.write(df, ENTSOE_LOAD.columns, ENTSOE_LOAD.file)
-
-    @staticmethod
-    def _codes() -> list[str]:
-        codes, = Reader(REST_COUNTRIES_FILE).lists("Code")
-        return [code for code in codes if code in Area.__members__]
 
     @staticmethod
     def _hourly(xml: str, code: str) -> pd.DataFrame:

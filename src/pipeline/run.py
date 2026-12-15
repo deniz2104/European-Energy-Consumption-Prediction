@@ -30,9 +30,9 @@ def export_nager() -> None:
 
 def import_raw() -> None:
     Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
+    export_nager()
 
     tasks = [
-        export_nager,
         export_open_meteo,
         EntsoeExporter(ENTSOE_API_KEY).export,
     ]
