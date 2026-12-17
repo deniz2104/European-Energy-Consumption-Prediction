@@ -28,14 +28,12 @@ def export_open_meteo() -> None:
         open_meteo_source(OPEN_METEO_FORECAST_URL, recent_start_date(), end_date(), OPEN_METEO_FILE),
     ).export()
 
-def export_nager() -> None:
+def nager_task() -> None:
     Exporter(nager_source()).export()
     # the calendar needs only the two nager files
     NagerCalendar().export()
 
 def import_raw() -> None:
-    export_nager()
-
     tasks = [
         export_open_meteo,
         EntsoeExporter(ENTSOE_API_KEY).export,
@@ -49,6 +47,7 @@ def import_raw() -> None:
 def main() -> None:
     MaskingFormatter.setup_logging()
     countries_task()
+    nager_task()
     import_raw()
     EnergyDataset().export()
 
