@@ -1,6 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 
+from src.storage.cleaner import build_and_clean
 from src.storage.exporter import Exporter
+from src.importer.constants.nager import NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
+from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
 from src.importer.constants.dates import archive_end_date, end_date, recent_start_date, start_date
 from src.importer.constants.open_meteo import (
     OPEN_METEO_ARCHIVE_URL,
@@ -20,7 +23,7 @@ from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
 
 def countries_task() -> None:
     Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
-    CountryFeatured().export()
+    build_and_clean(CountryFeatured(), REST_COUNTRIES_FILE)
 
 def export_open_meteo() -> None:
     # both write the same file: the archive first, then the recent days it does not have yet
@@ -28,12 +31,12 @@ def export_open_meteo() -> None:
         open_meteo_source(OPEN_METEO_ARCHIVE_URL, start_date(), archive_end_date(), OPEN_METEO_FILE),
         open_meteo_source(OPEN_METEO_FORECAST_URL, recent_start_date(), end_date(), OPEN_METEO_FILE),
     ).export()
-    WeatherFeatures().export()
+    build_and_clean(WeatherFeatures(), OPEN_METEO_FILE)
 
 def nager_task() -> None:
     Exporter(nager_source()).export()
     # the calendar needs only the two nager files
-    NagerFeatured().export()
+    build_and_clean(NagerFeatured(), NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE)
 
 def import_raw() -> None:
     tasks = [
