@@ -8,8 +8,11 @@ from src.importer.constants.open_meteo import OPEN_METEO_FILE
 
 from src.pipeline.constants.columns import CODE, DATETIME, LOCAL_DATETIME, DATE
 from src.pipeline.transform.quality_criteria import QualityCriteria
+from src.storage.parquet_export import ParquetExport
 
-class EnergyDataset:
+class EnergyDataset(ParquetExport):
+    file = DATASET_FILE
+
     def __init__(self):
         self.load = pd.read_parquet(ENTSOE_LOAD.file)
         self.weather = pd.read_parquet(OPEN_METEO_FILE)
@@ -26,6 +29,3 @@ class EnergyDataset:
         df[LOCAL_DATETIME] = self.local_time(df)
         df[DATE] = df[LOCAL_DATETIME].dt.normalize()
         return QualityCriteria.flag(df.merge(self.calendar, on=[CODE, DATE]))
-
-    def export(self) -> None:
-        self.build().to_parquet(DATASET_FILE, index=False)

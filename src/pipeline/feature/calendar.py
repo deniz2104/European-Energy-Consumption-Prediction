@@ -10,8 +10,11 @@ from src.pipeline.feature.constants.calendar import (
     SATURDAY,
     DAY_TYPE_PRIORITY,
 )
+from src.storage.parquet_export import ParquetExport
 
-class NagerCalendar:
+class NagerCalendar(ParquetExport):
+    file = NAGER_CALENDAR_FILE
+
     def __init__(self):
         self.holidays = pd.read_parquet(NAGER_HOLIDAYS_FILE)
         self.long_weekends = pd.read_parquet(NAGER_LONG_WEEKENDS_FILE)
@@ -68,7 +71,4 @@ class NagerCalendar:
             for code in self.holidays["Code"].unique()
             for day in days
         ))
-        return df[df["Date"].between(start_date(), end_date())].reset_index(drop=True)
-
-    def export(self) -> None:
-        self.build().convert_dtypes().to_parquet(NAGER_CALENDAR_FILE, index=False)
+        return df[df["Date"].between(start_date(), end_date())].reset_index(drop=True).convert_dtypes()
