@@ -17,6 +17,10 @@ from src.pipeline.extract.rest_countries import rest_countries_source
 from src.utils.logger import MaskingFormatter
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
 
+def countries_task() -> None:
+    Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
+    CountryFeatured().export()
+
 def export_open_meteo() -> None:
     # both write the same file: the archive first, then the recent days it does not have yet
     Exporter(
@@ -30,7 +34,6 @@ def export_nager() -> None:
     NagerCalendar().export()
 
 def import_raw() -> None:
-    Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
     export_nager()
 
     tasks = [
@@ -45,9 +48,9 @@ def import_raw() -> None:
 
 def main() -> None:
     MaskingFormatter.setup_logging()
+    countries_task()
     import_raw()
     EnergyDataset().export()
-    CountryFeatured().export()
 
 if __name__ == "__main__":
     main()
