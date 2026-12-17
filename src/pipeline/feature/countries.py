@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from src.pipeline.transform.constants.countries import EU_LABELS, REST_COUNTRIES_FEATURE_FILE
-from src.pipeline.transform.constants.dataset import CODE
+from src.pipeline.feature.constants.countries import EU_LABELS, REST_COUNTRIES_FEATURE_FILE
+from src.pipeline.constants.columns import CODE
 from src.importer.constants.rest_countries import REST_COUNTRIES_FILE
 from src.importer.constants.general import DATASET_FILE
 

@@ -6,7 +6,7 @@ from src.importer.constants.general import DATASET_FILE
 from src.importer.constants.nager import NAGER_CALENDAR_FILE
 from src.importer.constants.open_meteo import OPEN_METEO_FILE
 
-from src.pipeline.transform.constants.dataset import CODE, DATETIME, LOCAL_DATETIME, DATE
+from src.pipeline.constants.columns import CODE, DATETIME, LOCAL_DATETIME, DATE
 from src.pipeline.transform.quality_criteria import QualityCriteria
 
 class EnergyDataset:

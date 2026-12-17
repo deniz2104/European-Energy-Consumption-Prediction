@@ -11,8 +11,8 @@ from src.pipeline.transform.dataset import EnergyDataset
 from src.pipeline.extract.entso_e import EntsoeExporter
 from src.pipeline.extract.nager import nager_source
 from src.pipeline.extract.open_meteo import open_meteo_source
-from src.pipeline.transform.calendar import NagerCalendar
-from src.pipeline.transform.countries import CountryFeatured
+from src.pipeline.feature.calendar import NagerCalendar
+from src.pipeline.feature.countries import CountryFeatured
 from src.pipeline.extract.rest_countries import rest_countries_source
 from src.utils.logger import MaskingFormatter
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
