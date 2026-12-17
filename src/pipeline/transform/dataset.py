@@ -2,12 +2,12 @@ import numpy as np
 import pandas as pd
 from entsoe import Area
 
-from src.importer.constants.entso_e import ENTSOE_LOAD
 from src.importer.constants.general import DATASET_FILE
 from src.importer.constants.nager import NAGER_FEATURED_FILE
 
 from src.pipeline.constants.columns import CODE, DATETIME, LOCAL_DATETIME, DATE
 from src.pipeline.feature.constants.weather import WEATHER_FEATURE_FILE
+from src.pipeline.feature.constants.load import LOAD_FEATURE_FILE
 from src.pipeline.transform.quality_criteria import QualityCriteria
 from src.storage.parquet_export import ParquetExport
 
@@ -15,7 +15,7 @@ class EnergyDataset(ParquetExport):
     file = DATASET_FILE
 
     def __init__(self):
-        self.load = pd.read_parquet(ENTSOE_LOAD.file)
+        self.load = pd.read_parquet(LOAD_FEATURE_FILE)
         self.weather = pd.read_parquet(WEATHER_FEATURE_FILE)
         self.calendar = pd.read_parquet(NAGER_FEATURED_FILE)
 
