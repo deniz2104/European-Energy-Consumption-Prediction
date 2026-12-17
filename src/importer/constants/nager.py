@@ -12,9 +12,7 @@ NAGER_CALENDAR_FILE : Final[str] = str(DATA_DIR / "nager_calendar.parquet")
 
 NAGER_HOLIDAY_FIELDS : Final[list[Column]] = [
     Column("code", "Code"),
-    Column("year", "Year"),
     Column("date", "Date"),
-    Column("localName", "LocalName"),
     Column("name", "Name"),
     Column("global", "Global"),
     Column("types", "Types"),
@@ -23,7 +21,6 @@ NAGER_HOLIDAY_FIELDS : Final[list[Column]] = [
 
 NAGER_LONG_WEEKEND_FIELDS : Final[list[Column]] = [
     Column("code", "Code"),
-    Column("year", "Year"),
     Column("startDate", "StartDate"),
     Column("endDate", "EndDate"),
     Column("dayCount", "DayCount"),
