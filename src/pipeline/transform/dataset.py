@@ -4,7 +4,7 @@ from entsoe import Area
 
 from src.importer.constants.entso_e import ENTSOE_LOAD
 from src.importer.constants.general import DATASET_FILE
-from src.importer.constants.nager import NAGER_CALENDAR_FILE
+from src.importer.constants.nager import NAGER_FEATURED_FILE
 
 from src.pipeline.constants.columns import CODE, DATETIME, LOCAL_DATETIME, DATE
 from src.pipeline.feature.constants.weather import WEATHER_FEATURE_FILE
@@ -17,7 +17,7 @@ class EnergyDataset(ParquetExport):
     def __init__(self):
         self.load = pd.read_parquet(ENTSOE_LOAD.file)
         self.weather = pd.read_parquet(WEATHER_FEATURE_FILE)
-        self.calendar = pd.read_parquet(NAGER_CALENDAR_FILE)
+        self.calendar = pd.read_parquet(NAGER_FEATURED_FILE)
 
     @staticmethod
     def local_time(df: pd.DataFrame) -> pd.Series:

@@ -11,7 +11,7 @@ from src.pipeline.transform.dataset import EnergyDataset
 from src.pipeline.extract.entso_e import EntsoeExporter
 from src.pipeline.extract.nager import nager_source
 from src.pipeline.extract.open_meteo import open_meteo_source
-from src.pipeline.feature.calendar import NagerCalendar
+from src.pipeline.feature.calendar import NagerFeatured
 from src.pipeline.feature.countries import CountryFeatured
 from src.pipeline.feature.weather import WeatherFeatures
 from src.pipeline.extract.rest_countries import rest_countries_source
@@ -33,7 +33,7 @@ def export_open_meteo() -> None:
 def nager_task() -> None:
     Exporter(nager_source()).export()
     # the calendar needs only the two nager files
-    NagerCalendar().export()
+    NagerFeatured().export()
 
 def import_raw() -> None:
     tasks = [

@@ -3,7 +3,7 @@ from collections import defaultdict
 import pandas as pd
 
 from src.importer.constants.dates import end_date, start_date
-from src.importer.constants.nager import NAGER_CALENDAR_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
+from src.importer.constants.nager import NAGER_FEATURED_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
 from src.pipeline.feature.constants.calendar import (
     DayLabel,
     WORKDAY,
@@ -12,8 +12,8 @@ from src.pipeline.feature.constants.calendar import (
 )
 from src.storage.parquet_export import ParquetExport
 
-class NagerCalendar(ParquetExport):
-    file = NAGER_CALENDAR_FILE
+class NagerFeatured(ParquetExport):
+    file = NAGER_FEATURED_FILE
 
     def __init__(self):
         self.holidays = pd.read_parquet(NAGER_HOLIDAYS_FILE)
