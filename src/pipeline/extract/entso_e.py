@@ -5,10 +5,12 @@ from dataclasses import dataclass
 import pandas as pd
 from entsoe.entsoe import EntsoeRawClient
 from entsoe.parsers import parse_loads
+from requests import RequestException
 
 from src.storage.exporter import Exporter
 from src.importer.client.retry_session import RetrySession
 from src.importer.client.skip_status import SkipStatus
+from src.utils.logger import MaskingFormatter
 from src.importer.constants.dates import yearly_windows
 from src.importer.constants.entso_e import ENTSOE_LOAD, ENTSOE_WORKERS
 from src.importer.constants.general import TIMEOUT, TIMEZONE
@@ -33,9 +35,13 @@ class EntsoeExporter:
         client = EntsoeRawClient(api_key=self.api_key, timeout=TIMEOUT, session=RetrySession())
         country = []
         for start, end in reversed(yearly_windows()):
-            with SkipStatus() as skip:
-                xml = client.query_load(code, start=start, end=end)
-                country.append(self._hourly(xml, code))
+            try:
+                with SkipStatus() as skip:
+                    xml = client.query_load(code, start=start, end=end)
+                    country.append(self._hourly(xml, code))
+            
+            except RequestException as error:
+                raise type(error)(MaskingFormatter.mask_token(str(error))) from None
 
             if skip and not country:
                 log.warning("skipped %s: no data in the latest year", code)

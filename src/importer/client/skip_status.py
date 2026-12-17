@@ -1,10 +1,10 @@
 import logging
-import re
 
 from entsoe.exceptions import NoMatchingDataError
 from requests import HTTPError
 
 from src.importer.constants.general import SKIP_STATUS_CODES
+from src.utils.logger import MaskingFormatter
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class SkipStatus:
         if not isinstance(exc, HTTPError) or exc.response is None or exc.response.status_code not in self.codes:
             return False
         
-        url = re.sub(r"securityToken=[^&]+", "securityToken=***", exc.response.url)
+        url = MaskingFormatter.mask_token(exc.response.url)
         log.warning("skipped %s: HTTP %d", url, exc.response.status_code)
         self.skipped = True
         return True
