@@ -13,6 +13,7 @@ from src.pipeline.extract.nager import nager_source
 from src.pipeline.extract.open_meteo import open_meteo_source
 from src.pipeline.feature.calendar import NagerCalendar
 from src.pipeline.feature.countries import CountryFeatured
+from src.pipeline.feature.weather import WeatherFeatures
 from src.pipeline.extract.rest_countries import rest_countries_source
 from src.utils.logger import MaskingFormatter
 from src.utils.secrets import ENTSOE_API_KEY, REST_COUNTRIES_API_KEY
@@ -27,6 +28,7 @@ def export_open_meteo() -> None:
         open_meteo_source(OPEN_METEO_ARCHIVE_URL, start_date(), archive_end_date(), OPEN_METEO_FILE),
         open_meteo_source(OPEN_METEO_FORECAST_URL, recent_start_date(), end_date(), OPEN_METEO_FILE),
     ).export()
+    WeatherFeatures().export()
 
 def nager_task() -> None:
     Exporter(nager_source()).export()
