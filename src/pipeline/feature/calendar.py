@@ -5,13 +5,10 @@ import pandas as pd
 from src.importer.constants.dates import end_date, start_date
 from src.importer.constants.nager import NAGER_CALENDAR_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
 from src.pipeline.feature.constants.calendar import (
-    PUBLIC,
-    REGIONAL,
-    LONG_WEEKEND,
-    BRIDGE_DAY,
-    WEEKEND,
+    DayLabel,
     WORKDAY,
     SATURDAY,
+    DAY_TYPE_PRIORITY,
 )
 
 class NagerCalendar:
@@ -33,29 +30,28 @@ class NagerCalendar:
     def _add_long_weekends(self, labels_by_day: dict) -> None:
         for weekend in self.long_weekends.to_dict("records"):
             for day in pd.date_range(weekend["StartDate"], weekend["EndDate"]):
-                labels_by_day[weekend["Code"], day].add(LONG_WEEKEND)
+                labels_by_day[weekend["Code"], day].add(DayLabel.LONG_WEEKEND)
             for day in weekend["BridgeDays"]:
-                labels_by_day[weekend["Code"], pd.Timestamp(day)].add(BRIDGE_DAY)
+                labels_by_day[weekend["Code"], pd.Timestamp(day)].add(DayLabel.BRIDGE_DAY)
 
     @staticmethod
     def _holiday_label(label: str, is_global: bool) -> str:
-        return REGIONAL if label == PUBLIC and not is_global else label
+        return DayLabel.REGIONAL if label == DayLabel.PUBLIC and not is_global else label
 
     @staticmethod
-    def _row(code: str, day: pd.Timestamp, labels: set[str], all_labels: list[str]) -> dict:
+    def _row(code: str, day: pd.Timestamp, labels: set[str]) -> dict:
         if day.dayofweek >= SATURDAY:
-            labels = labels | {WEEKEND}
+            labels = labels | {DayLabel.WEEKEND}
 
-        flags = {"Is" + label: label in labels for label in all_labels}
-        day_type = " + ".join(sorted(labels)) if labels else WORKDAY
+        flags = {"Is" + label: label in labels for label in DayLabel}
+        day_type = next((label for label in DAY_TYPE_PRIORITY if label in labels), WORKDAY)
         return {"Code": code, "Date": day, **flags, "DayType": day_type}
 
     def build(self) -> pd.DataFrame:
         labels_by_day = self.labels_per_day()
-        all_labels = sorted(set().union(*labels_by_day.values()) | {WEEKEND})
         days = pd.date_range(start_date(), end_date())
         return pd.DataFrame(
-            self._row(code, day, labels_by_day.get((code, day), set()), all_labels)
+            self._row(code, day, labels_by_day.get((code, day), set()))
             for code in self.holidays["Code"].unique()
             for day in days
         )
