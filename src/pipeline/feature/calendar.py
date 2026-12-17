@@ -47,14 +47,28 @@ class NagerCalendar:
         day_type = next((label for label in DAY_TYPE_PRIORITY if label in labels), WORKDAY)
         return {"Code": code, "Date": day, **flags, "DayType": day_type}
 
+    @staticmethod
+    def _add_neighbours(df: pd.DataFrame) -> pd.DataFrame:
+        holiday, long_weekend, code = df["IsPublic"], df["IsLongWeekend"], df["Code"]
+        next_holiday = df["Date"].where(holiday).groupby(code).bfill()
+        runs = long_weekend.groupby([code, (~long_weekend).cumsum()])
+
+        return df.assign(
+            IsDayBeforeHoliday=holiday.groupby(code).shift(-1, fill_value=False),
+            IsDayAfterHoliday=holiday.groupby(code).shift(1, fill_value=False),
+            DaysToNextHoliday=(next_holiday - df["Date"]).dt.days,
+            LongWeekendCount=runs.transform("sum").where(long_weekend, 0),
+        )
+
     def build(self) -> pd.DataFrame:
         labels_by_day = self.labels_per_day()
-        days = pd.date_range(start_date(), end_date())
-        return pd.DataFrame(
+        days = pd.date_range(f"{start_date()[:4]}-01-01", f"{end_date()[:4]}-12-31")
+        df = self._add_neighbours(pd.DataFrame(
             self._row(code, day, labels_by_day.get((code, day), set()))
             for code in self.holidays["Code"].unique()
             for day in days
-        )
+        ))
+        return df[df["Date"].between(start_date(), end_date())].reset_index(drop=True)
 
     def export(self) -> None:
         self.build().convert_dtypes().to_parquet(NAGER_CALENDAR_FILE, index=False)
