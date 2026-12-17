@@ -13,9 +13,10 @@ class CountryFeatured(ParquetExport):
         self.countries = pd.read_parquet(REST_COUNTRIES_FILE)
 
     def build(self) -> pd.DataFrame:
-        c = self.countries
-        return c[[CODE, "Name", "Capital", "SubRegion", "EuMember"]].assign(
-            SubRegion=c["SubRegion"].astype("category"),
-            SubRegionEu=(c["SubRegion"] + ", " + c["EuMember"].map(EU_LABELS)).astype("category"),
-            LogDensity=np.log(c["Population"] / c["AreaKm2"]),
+        countries = self.countries
+        columns = [CODE, "Name", "Capital", "CapitalLatitude", "CapitalLongitude", "SubRegion", "EuMember"]
+        return countries[columns].assign(
+            SubRegion=countries["SubRegion"].astype("category"),
+            SubRegionEu=(countries["SubRegion"] + ", " + countries["EuMember"].map(EU_LABELS)).astype("category"),
+            LogDensity=np.log(countries["Population"] / countries["AreaKm2"]),
         )
