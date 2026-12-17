@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from typing import Callable
 
 from src.storage.cleaner import build_and_clean
 from src.storage.exporter import Exporter
@@ -25,7 +26,7 @@ def countries_task() -> None:
     Exporter(rest_countries_source(REST_COUNTRIES_API_KEY)).export()
     build_and_clean(CountryFeatured(), REST_COUNTRIES_FILE)
 
-def export_open_meteo() -> None:
+def weather_task() -> None:
     # both write the same file: the archive first, then the recent days it does not have yet
     Exporter(
         open_meteo_source(OPEN_METEO_ARCHIVE_URL, start_date(), archive_end_date(), OPEN_METEO_FILE),
@@ -38,11 +39,10 @@ def nager_task() -> None:
     # the calendar needs only the two nager files
     build_and_clean(NagerFeatured(), NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE)
 
-def import_raw() -> None:
-    tasks = [
-        export_open_meteo,
-        EntsoeExporter(ENTSOE_API_KEY).export,
-    ]
+def load_task() -> None:
+    EntsoeExporter(ENTSOE_API_KEY).export()
+
+def run_parallel(*tasks: Callable[[], None]) -> None:
     with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
         futures = [pool.submit(task) for task in tasks]
 
@@ -53,7 +53,7 @@ def main() -> None:
     MaskingFormatter.setup_logging()
     countries_task()
     nager_task()
-    import_raw()
+    run_parallel(weather_task, load_task)
     EnergyDataset().export()
 
 if __name__ == "__main__":
