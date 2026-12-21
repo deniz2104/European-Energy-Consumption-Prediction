@@ -8,7 +8,6 @@ from src.importer.constants.nager import NAGER_FEATURED_FILE
 from src.pipeline.constants.columns import CODE, DATETIME, LOCAL_DATETIME, DATE
 from src.pipeline.feature.constants.weather import WEATHER_FEATURE_FILE
 from src.pipeline.feature.constants.load import LOAD_FEATURE_FILE
-from src.pipeline.transform.quality_criteria import QualityCriteria
 from src.storage.parquet_export import ParquetExport
 
 class EnergyDataset(ParquetExport):
@@ -40,11 +39,9 @@ class EnergyDataset(ParquetExport):
         )
 
     def build(self) -> pd.DataFrame:
-        # weather has every hour, so hours without load stay as rows and can be flagged
         weather = self.weather[self.weather[CODE].isin(self.load[CODE])]
         df = weather.merge(self.load, on=[CODE, DATETIME], how="left")
         df[LOCAL_DATETIME] = self.local_time(df)
         df[DATE] = df[LOCAL_DATETIME].dt.normalize()
         df = self.add_time(df)
-        df = df.merge(self.calendar, on=[CODE, DATE])
-        return QualityCriteria.flag(df)
+        return df.merge(self.calendar, on=[CODE, DATE])
