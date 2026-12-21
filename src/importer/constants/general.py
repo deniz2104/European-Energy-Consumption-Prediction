@@ -10,4 +10,5 @@ RETRY_STATUS_CODES : Final[tuple[int, ...]] = (429, 502, 503, 504, 599)
 SKIP_STATUS_CODES : Final[tuple[int, ...]] = (400, 404)
 DATA_DIR : Final[Path] = Path(__file__).resolve().parents[2] / "data"
 TIMEZONE : Final[str] = "UTC"
+EXCLUDED_COUNTRIES : Final[tuple[str, ...]] = ("CY",)  # most of 2024 load is missing
 DATASET_FILE : Final[str] = str(DATA_DIR / "dataset.parquet")
