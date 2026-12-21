@@ -8,6 +8,6 @@ RETRY_BACKOFF_FACTOR : Final[float] = 2
 RETRY_AFTER_MAX : Final[int] = 120
 RETRY_STATUS_CODES : Final[tuple[int, ...]] = (429, 502, 503, 504, 599)
 SKIP_STATUS_CODES : Final[tuple[int, ...]] = (400, 404)
-DATA_DIR : Final[Path] = Path(__file__).resolve().parents[2] / "data" / "raw"
+DATA_DIR : Final[Path] = Path(__file__).resolve().parents[2] / "data"
 TIMEZONE : Final[str] = "UTC"
 DATASET_FILE : Final[str] = str(DATA_DIR / "dataset.parquet")
