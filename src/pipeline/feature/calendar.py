@@ -2,7 +2,7 @@ from collections import defaultdict
 
 import pandas as pd
 
-from src.importer.constants.dates import end_date, start_date
+from src.importer.constants.dates import calendar_end_date, start_date, years
 from src.importer.constants.nager import NAGER_FEATURED_FILE, NAGER_HOLIDAYS_FILE, NAGER_LONG_WEEKENDS_FILE
 from src.pipeline.feature.constants.calendar import (
     DayLabel,
@@ -65,10 +65,10 @@ class NagerFeatured(ParquetExport):
 
     def build(self) -> pd.DataFrame:
         labels_by_day = self.labels_per_day()
-        days = pd.date_range(f"{start_date()[:4]}-01-01", f"{end_date()[:4]}-12-31")
+        days = pd.date_range(f"{start_date()[:4]}-01-01", f"{years()[-1]}-12-31")
         df = self._add_neighbours(pd.DataFrame(
             self._row(code, day, labels_by_day.get((code, day), set()))
             for code in self.holidays["Code"].unique()
             for day in days
         ))
-        return df[df["Date"].between(start_date(), end_date())].reset_index(drop=True).convert_dtypes()
+        return df[df["Date"].between(start_date(), calendar_end_date())].reset_index(drop=True).convert_dtypes()

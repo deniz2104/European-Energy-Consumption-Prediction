@@ -20,8 +20,12 @@ def archive_end_date() -> str:
 def recent_start_date() -> str:
     return _days_ago(ERA5_LAG_DAYS - 1)
 
+def calendar_end_date() -> str:
+    return _days_ago(-1)
+
 def years() -> list[int]:
-    return list(range(pd.Timestamp(start_date()).year, pd.Timestamp(end_date()).year + 1))
+    # one extra year, so late December can still see the next holiday
+    return list(range(pd.Timestamp(start_date()).year, pd.Timestamp(calendar_end_date()).year + 2))
 
 def yearly_windows() -> list[tuple[pd.Timestamp, pd.Timestamp]]:
     start = pd.Timestamp(start_date(), tz=TIMEZONE)
