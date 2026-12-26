@@ -7,6 +7,7 @@ from src.pipeline.feature.constants.weather import (
     DEFAULT_HEATING_BASE,
     DEFAULT_COOLING_BASE,
     HOURS_PER_DAY,
+    PRECEDING_HOUR_COLUMNS,
 )
 from src.storage.parquet_export import ParquetExport
 
@@ -21,7 +22,11 @@ class WeatherFeatures(ParquetExport):
         temperature = df["Temperature"]
         by_country = temperature.groupby(df[CODE])
 
+        # Open-Meteo reports these for the preceding hour, load is for the following one
+        preceding = list(PRECEDING_HOUR_COLUMNS)
+
         return df.assign(
+            **df.groupby(CODE)[preceding].shift(-1),
             HeatingDegrees=(DEFAULT_HEATING_BASE - temperature).clip(lower=0),
             CoolingDegrees=(temperature - DEFAULT_COOLING_BASE).clip(lower=0),
             Temperature24hMean=by_country.transform(lambda s: s.rolling(HOURS_PER_DAY).mean()),
