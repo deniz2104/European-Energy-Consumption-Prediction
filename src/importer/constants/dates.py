@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 import pandas as pd
 
 from src.importer.constants.general import TIMEZONE
@@ -32,4 +34,4 @@ def yearly_windows() -> list[tuple[pd.Timestamp, pd.Timestamp]]:
     end = pd.Timestamp(end_date(), tz=TIMEZONE) + pd.Timedelta(days=1)
     # ENTSO-E rejects windows over 1 year, so the leftover day gets its own (oldest) window
     bounds = [start, *pd.date_range(end=end, periods=HISTORY_YEARS + 1, freq=pd.DateOffset(years=1))]
-    return [(a, b) for a, b in zip(bounds, bounds[1:]) if a < b]
+    return [(a, b) for a, b in pairwise(bounds) if a < b]
